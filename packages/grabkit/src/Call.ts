@@ -13,6 +13,7 @@ interface SendOptions {
   body?: unknown;
   headers?: Headers | AnyRecord;
   resolved: ResolvedGrabkitOptions;
+  signal?: AbortSignal;
 }
 
 interface FetchOutcome {
@@ -60,17 +61,26 @@ class Call {
     this.debugIfTest();
   }
 
-  async send({ body, headers, resolved }: SendOptions): Promise<SendOutcome> {
+  async send({ body, headers, resolved, signal }: SendOptions): Promise<SendOutcome> {
     const requestBody = this.serialiseRequestBody(body, resolved);
 
     try {
       const requestHeaders = this.buildHeaders(resolved, headers, body);
-
-      const response = await fetch(this.url, {
+      const request: RequestInit = {
         method: this.method,
         body: requestBody,
         headers: requestHeaders,
-      });
+      };
+
+      if (resolved.redirect !== undefined) {
+        request.redirect = resolved.redirect;
+      }
+
+      if (signal !== undefined) {
+        request.signal = signal;
+      }
+
+      const response = await fetch(this.url, request);
 
       if (EMPTY_STATUSES.has(response.status)) {
         return { ok: true, status: response.status, parsed: null, empty: true };

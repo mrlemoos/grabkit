@@ -185,4 +185,89 @@ describe('grabkit', () => {
       expect.objectContaining({ method: 'GET' }),
     );
   });
+
+  it('passes a per-call abort signal to fetch', async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(JSON.stringify({ data: { type: 'users', id: '1', attributes: {} } }), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const grab = grabkit('https://api.example.com');
+    const controller = new AbortController();
+
+    await grab('GET /users/1', { signal: controller.signal });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.example.com/users/1',
+      expect.objectContaining({ signal: controller.signal }),
+    );
+  });
+
+  it('returns GrabkitTransportError when fetch aborts', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url, init?: RequestInit) => {
+        if (init?.signal?.aborted) {
+          throw new DOMException('The operation was aborted.', 'AbortError');
+        }
+        return new Response(JSON.stringify({ data: { type: 'users', id: '1', attributes: {} } }), {
+          status: 200,
+        });
+      }),
+    );
+    const grab = grabkit('https://api.example.com');
+    const controller = new AbortController();
+    controller.abort();
+
+    const [data, error, meta] = await grab('GET /users/1', { signal: controller.signal });
+
+    expect(data).toBeNull();
+    expect(meta).toEqual({ statusCode: 0 });
+    expect(error).toBeInstanceOf(GrabkitTransportError);
+    expect(isGrabTransportError(error)).toBe(true);
+  });
+
+  it('passes a per-call redirect policy to fetch', async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(JSON.stringify({ data: { type: 'users', id: '1', attributes: {} } }), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const grab = grabkit('https://api.example.com');
+
+    await grab('POST /tweets', { body: { type: 'tweets', text: 'Hello' }, redirect: 'error' });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.example.com/tweets',
+      expect.objectContaining({ method: 'POST', redirect: 'error' }),
+    );
+  });
+
+  it('uses the factory redirect policy when the call omits one', async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(JSON.stringify({ data: { type: 'users', id: '1', attributes: {} } }), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const grab = grabkit('https://api.example.com', { redirect: 'error' });
+
+    await grab('GET /users/1');
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.example.com/users/1',
+      expect.objectContaining({ redirect: 'error' }),
+    );
+  });
+
+  it('lets a per-call redirect policy override the factory', async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(JSON.stringify({ data: { type: 'users', id: '1', attributes: {} } }), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const grab = grabkit('https://api.example.com', { redirect: 'follow' });
+
+    await grab('GET /users/1', { redirect: 'manual' });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.example.com/users/1',
+      expect.objectContaining({ redirect: 'manual' }),
+    );
+  });
 });

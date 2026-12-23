@@ -9,6 +9,8 @@ interface ClosureOptions<Body> extends GrabkitFactoryOptions {
   headers?: Headers | AnyRecord;
   /** @default true. Log HTTP errors via `console.error` when no custom logger is set. */
   log?: (message: string) => void | boolean;
+  /** AbortSignal forwarded to Fetch. An aborted grab resolves as `GrabkitTransportError`. */
+  signal?: AbortSignal;
 }
 
 export default ClosureOptions;

@@ -118,9 +118,13 @@ When a browser app uses TanStack Query or SWR, the **browser** usually calls you
 
 See [TanStack Query](/guides/tanstack-query/) and [SWR](/guides/swr/) for client-side cache integration.
 
-## Timeouts and abort
+## Timeouts, abort, and redirects
 
-Pass `signal` through per-call options (standard `fetch`):
+Pass `signal` through per-call options (standard `fetch`). Pass `redirect` at factory or call level when a followed redirect would hide a failed request:
+
+```typescript
+const grab = grabkit('https://api.example.com', { format: 'json', redirect: 'error' });
+```
 
 ```typescript
 const controller = new AbortController();

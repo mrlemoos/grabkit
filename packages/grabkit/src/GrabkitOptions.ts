@@ -11,6 +11,11 @@ interface GrabkitFactoryOptions {
   /** @default true in JSON:API mode; ignored when `format` is `'json'`. */
   jsonApiHeaders?: boolean;
   headers?: Headers | AnyRecord;
+  /**
+   * Fetch redirect policy. Use `'error'` when a followed redirect would hide a failed paid call.
+   * Call-level values win over the factory.
+   */
+  redirect?: RequestRedirect;
 }
 
 export default GrabkitFactoryOptions;
@@ -20,6 +25,7 @@ interface ResolvedGrabkitOptions {
   casing: Casing;
   jsonApiHeaders: boolean;
   headers?: Headers | AnyRecord;
+  redirect?: RequestRedirect;
 }
 
 export type { ResolvedGrabkitOptions };
@@ -36,5 +42,6 @@ export function resolveOptions(
     jsonApiHeaders:
       format === 'json-api' ? (call.jsonApiHeaders ?? factory.jsonApiHeaders ?? true) : false,
     headers: call.headers ?? factory.headers,
+    redirect: call.redirect ?? factory.redirect,
   };
 }
