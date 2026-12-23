@@ -33,7 +33,7 @@ function grabkit(baseURL?: string, factoryOptions?: GrabkitFactoryOptions) {
    * Returns `[data, error, meta]`. Narrow with `if (error)`; a truthy `error` means the grab failed.
    *
    * @param endpoint - `METHOD path`, e.g. `GET /users/1`.
-   * @param options - Per-call body, headers, and serialisation overrides.
+   * @param options - Per-call body, headers, serialisation, redirect, and abort overrides.
    */
   async function closure<Data = unknown, Body = unknown>(
     endpoint: Endpoint,
@@ -45,6 +45,7 @@ function grabkit(baseURL?: string, factoryOptions?: GrabkitFactoryOptions) {
       body: options?.body,
       headers: options?.headers,
       resolved,
+      signal: options?.signal,
     });
 
     if (outcome.ok === false) {

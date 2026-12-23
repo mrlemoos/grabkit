@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: baseURL, format, casing, and headers.
+description: baseURL, format, casing, headers, redirect, and abort.
 ---
 
 ## Factory options
@@ -22,6 +22,7 @@ const grab = grabkit('https://api.example.com', {
 | `casing` | `'none'` | Key normalisation for object keys only |
 | `jsonApiHeaders` | `true` | JSON:API media types (ignored when `format` is `'json'`) |
 | `headers` | (none) | Default headers merged into every grab |
+| `redirect` | Fetch default (`follow`) | Fetch redirect policy (`follow`, `error`, or `manual`) |
 
 ## Casing
 
@@ -41,7 +42,7 @@ await grab('GET /users/1', { casing: 'snake_case' });
 
 ## Per-call options
 
-Each grab accepts `body`, `headers`, and the same serialisation fields as the factory (`format`, `casing`, `jsonApiHeaders`). Call-level values win.
+Each grab accepts `body`, `headers`, `signal`, and the same serialisation fields as the factory (`format`, `casing`, `jsonApiHeaders`, `redirect`). Call-level values win.
 
 ```typescript
 await grab('POST /users', {
