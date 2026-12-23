@@ -44,7 +44,7 @@
     "changelog": {
       "automaticFromRef": true,
       "projectChangelogs": {
-        "createRelease": false,
+        "createRelease": "github",
         "file": "{projectRoot}/CHANGELOG.md",
         "renderer": "nx/release/changelog-renderer"
       },
