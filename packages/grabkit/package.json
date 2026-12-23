@@ -1,6 +1,6 @@
 {
   "name": "grabkit",
-  "version": "2.0.1",
+  "version": "2.2.0",
   "description": "TypeScript HTTP client for explicit METHOD /path calls. JSON:API by default.",
   "main": "build/cjs/grabkit.js",
   "types": "build/types/grabkit.d.ts",
@@ -17,7 +17,10 @@
   "author": "Leonardo Lemos <leo.lemos.ds@icloud.com>",
   "license": "Apache-2.0",
   "private": false,
-  "files": ["build", "CHANGELOG.md"],
+  "files": [
+    "build",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "prepack": "node ./scripts/prepack.mjs"
   }

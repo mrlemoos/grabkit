@@ -1,3 +1,18 @@
+## 2.2.0 (2026-12-23)
+
+### 🚀 Features
+
+- **grabkit:** forward Fetch redirect and abort signal ([701c6e8](https://github.com/mrlemoos/grabkit/commit/701c6e8))
+
+### 🩹 Fixes
+
+- **grabkit:** add exports map with .mjs ESM build; treat empty 2xx as success ([c3a22bf](https://github.com/mrlemoos/grabkit/commit/c3a22bf))
+
+### ❤️ Thank You
+
+- Claude Opus 5.5
+- Leonardo Lemos @mrlemoos
+
 # Changelog
 
 ## 2.0.1 (2026-06-07)
