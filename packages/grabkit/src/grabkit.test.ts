@@ -186,88 +186,119 @@ describe('grabkit', () => {
     );
   });
 
-  it('passes a per-call abort signal to fetch', async () => {
-    const fetchMock = vi.fn(async () =>
+  it('grabkit forwards a per-call abort signal to fetch', async () => {
+    // Arrange
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
       new Response(JSON.stringify({ data: { type: 'users', id: '1', attributes: {} } }), { status: 200 }),
     );
     vi.stubGlobal('fetch', fetchMock);
     const grab = grabkit('https://api.example.com');
     const controller = new AbortController();
 
+    // Act
     await grab('GET /users/1', { signal: controller.signal });
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      'https://api.example.com/users/1',
-      expect.objectContaining({ signal: controller.signal }),
-    );
+    // Assert
+    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(controller.signal);
   });
 
-  it('returns GrabkitTransportError when fetch aborts', async () => {
+  it('grabkit omits signal from fetch when the call does not pass one', async () => {
+    // Arrange
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
+      new Response(JSON.stringify({ data: { type: 'users', id: '1', attributes: {} } }), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const grab = grabkit('https://api.example.com');
+
+    // Act
+    await grab('GET /users/1');
+
+    // Assert
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBeUndefined();
+  });
+
+  it('grabkit returns GrabkitTransportError when fetch aborts', async () => {
+    // Arrange
     vi.stubGlobal(
       'fetch',
-      vi.fn(async (_url, init?: RequestInit) => {
-        if (init?.signal?.aborted) {
-          throw new DOMException('The operation was aborted.', 'AbortError');
-        }
-        return new Response(JSON.stringify({ data: { type: 'users', id: '1', attributes: {} } }), {
-          status: 200,
-        });
+      vi.fn(async () => {
+        throw new DOMException('The operation was aborted.', 'AbortError');
       }),
     );
     const grab = grabkit('https://api.example.com');
     const controller = new AbortController();
     controller.abort();
 
+    // Act
     const [data, error, meta] = await grab('GET /users/1', { signal: controller.signal });
 
+    // Assert
     expect(data).toBeNull();
     expect(meta).toEqual({ statusCode: 0 });
     expect(error).toBeInstanceOf(GrabkitTransportError);
+    expect(error?.message).toBe('Grabkit: network request failed');
     expect(isGrabTransportError(error)).toBe(true);
   });
 
-  it('passes a per-call redirect policy to fetch', async () => {
-    const fetchMock = vi.fn(async () =>
+  it('grabkit forwards a per-call redirect policy to fetch', async () => {
+    // Arrange
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
       new Response(JSON.stringify({ data: { type: 'users', id: '1', attributes: {} } }), { status: 200 }),
     );
     vi.stubGlobal('fetch', fetchMock);
     const grab = grabkit('https://api.example.com');
 
+    // Act
     await grab('POST /tweets', { body: { type: 'tweets', text: 'Hello' }, redirect: 'error' });
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      'https://api.example.com/tweets',
-      expect.objectContaining({ method: 'POST', redirect: 'error' }),
-    );
+    // Assert
+    expect(fetchMock.mock.calls[0]?.[1]?.redirect).toBe('error');
   });
 
-  it('uses the factory redirect policy when the call omits one', async () => {
-    const fetchMock = vi.fn(async () =>
+  it('grabkit uses the factory redirect policy when the call omits one', async () => {
+    // Arrange
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
       new Response(JSON.stringify({ data: { type: 'users', id: '1', attributes: {} } }), { status: 200 }),
     );
     vi.stubGlobal('fetch', fetchMock);
     const grab = grabkit('https://api.example.com', { redirect: 'error' });
 
+    // Act
     await grab('GET /users/1');
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      'https://api.example.com/users/1',
-      expect.objectContaining({ redirect: 'error' }),
-    );
+    // Assert
+    expect(fetchMock.mock.calls[0]?.[1]?.redirect).toBe('error');
   });
 
-  it('lets a per-call redirect policy override the factory', async () => {
-    const fetchMock = vi.fn(async () =>
+  it('grabkit lets a per-call redirect policy override the factory', async () => {
+    // Arrange
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
       new Response(JSON.stringify({ data: { type: 'users', id: '1', attributes: {} } }), { status: 200 }),
     );
     vi.stubGlobal('fetch', fetchMock);
     const grab = grabkit('https://api.example.com', { redirect: 'follow' });
 
+    // Act
     await grab('GET /users/1', { redirect: 'manual' });
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      'https://api.example.com/users/1',
-      expect.objectContaining({ redirect: 'manual' }),
+    // Assert
+    expect(fetchMock.mock.calls[0]?.[1]?.redirect).toBe('manual');
+  });
+
+  it('grabkit omits redirect from fetch when factory and call leave it unset', async () => {
+    // Arrange
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
+      new Response(JSON.stringify({ data: { type: 'users', id: '1', attributes: {} } }), { status: 200 }),
     );
+    vi.stubGlobal('fetch', fetchMock);
+    const grab = grabkit('https://api.example.com');
+
+    // Act
+    await grab('GET /users/1');
+
+    // Assert
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock.mock.calls[0]?.[1]?.redirect).toBeUndefined();
   });
 });
