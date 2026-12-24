@@ -54,7 +54,7 @@
       "commit": true,
       "tag": true,
       "push": true,
-      "commitMessage": "chore(release): publish {version} [skip ci]"
+      "commitMessage": "chore(release): publish {projectName}@{version} [skip ci]"
     }
   },
   "plugins": [
